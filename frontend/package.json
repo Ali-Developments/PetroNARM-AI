@@ -1,0 +1,14 @@
+{
+  "name": "petronarm-ai-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PetroNARM AI — Produced Water Adaptation & Treatment Decision Support Dashboard (Railway Static Server)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

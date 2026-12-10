@@ -1,0 +1,58 @@
+name: Deploy Production (Manual Trigger Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Component to deploy"
+        required: true
+        default: "modal-backend"
+        type: choice
+        options:
+          - modal-backend
+          - modal-llm-workers
+          - cloudflare-pages
+
+jobs:
+  deploy-modal-backend:
+    if: ${{ github.event.inputs.target == 'modal-backend' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install modal
+      - name: Deploy Modal FastAPI Backend
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal deploy deploy/modal/modal_backend_app.py
+
+  deploy-modal-llm-workers:
+    if: ${{ github.event.inputs.target == 'modal-llm-workers' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install modal
+      - name: Deploy Modal LLM Workers (Karnak 6B & PetroNARM 6B)
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal deploy deploy/modal/modal_llm_service.py
+
+  deploy-cloudflare-pages:
+    if: ${{ github.event.inputs.target == 'cloudflare-pages' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Frontend to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy frontend --project-name=petronarm-ai
+

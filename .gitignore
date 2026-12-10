@@ -1,0 +1,43 @@
+# Environment & Secrets (NEVER commit actual credentials)
+.env
+.env.*
+!.env.example
+*access_token*.txt
+*.pem
+*.key
+credentials.json
+token.json
+
+# Model Weights & Large Binary Artifacts (stored in private Modal Volume)
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+models/*.gguf
+
+# Python & Testing
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Generated Reports & Runtime Data
+backend/app/storage/reports/*.pdf
+backend/app/storage/data/
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+graphify-out/
+

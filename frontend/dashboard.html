@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PETRONARM AI — Engineering Decision Support Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="assets/petronarm-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=20261210">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <img src="assets/petronarm-logo.jpg" alt="PETRONARM AI Logo" class="sidebar-logo">
+                <div class="sidebar-brand-text">
+                    <div class="brand-title">PETRONARM AI</div>
+                    <div class="brand-sub">Decision Support</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-nav" aria-label="Primary Navigation">
+                <button class="nav-item active" data-page="overview" type="button">
+                    <span class="nav-icon">◫</span>
+                    <span class="nav-label" data-i18n="nav_overview">Overview</span>
+                </button>
+                <button class="nav-item" data-page="water-analysis" type="button">
+                    <span class="nav-icon">⚗</span>
+                    <span class="nav-label" data-i18n="nav_water_analysis">Water Analysis</span>
+                </button>
+                <button class="nav-item" data-page="treatment-config" type="button">
+                    <span class="nav-icon">⚙</span>
+                    <span class="nav-label" data-i18n="nav_treatment_config">Treatment Configuration</span>
+                </button>
+                <button class="nav-item" data-page="scaling-risk" type="button">
+                    <span class="nav-icon">◈</span>
+                    <span class="nav-label" data-i18n="nav_scaling_risk">Scaling Risk</span>
+                </button>
+                <button class="nav-item" data-page="recommendations" type="button">
+                    <span class="nav-icon">⇄</span>
+                    <span class="nav-label" data-i18n="nav_recommendations">Treatment Recommendations</span>
+                </button>
+                <button class="nav-item" data-page="explainability" type="button">
+                    <span class="nav-icon">◔</span>
+                    <span class="nav-label" data-i18n="nav_explainability">Model Explainability</span>
+                </button>
+                <button class="nav-item" data-page="copilot" type="button">
+                    <span class="nav-icon">✦</span>
+                    <span class="nav-label" data-i18n="nav_copilot">PetroNARM Agent</span>
+                </button>
+                <button class="nav-item" data-page="reports" type="button">
+                    <span class="nav-icon">▤</span>
+                    <span class="nav-label" data-i18n="nav_reports">Reports &amp; History</span>
+                </button>
+                <button class="nav-item" data-page="settings" type="button">
+                    <span class="nav-icon">☰</span>
+                    <span class="nav-label" data-i18n="nav_settings">System Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="sidebar-footer-text mono" style="font-size:11px;color:#94a3b8;">v1.0.0 · ADR-003</span>
+                <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" type="button" title="Toggle Sidebar">⇄</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Navigation Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Menu">☰</button>
+                    <img src="assets/petronarm-logo.jpg" alt="PETRONARM AI" class="topbar-logo-mobile">
+                    <div>
+                        <div class="page-heading" id="topbar-page-title" data-i18n="nav_overview">Overview</div>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="control-group">
+                        <label class="control-label" for="global-sample-select" data-i18n="sample_selector_label">Active Sample</label>
+                        <select id="global-sample-select" class="select-input">
+                            <option value="PW-001">PW-001</option>
+                        </select>
+                    </div>
+
+                    <span class="status-pill pill-demo" id="env-mode-pill">
+                        <span class="dot"></span>
+                        <span id="env-mode-text" data-i18n="env_demo">DEMO MODE</span>
+                    </span>
+
+                    <span class="status-pill pill-neutral" id="backend-status-pill">
+                        <span class="dot"></span>
+                        <span id="backend-status-text" data-i18n="backend_checking">Checking...</span>
+                    </span>
+
+                    <button class="icon-btn" id="theme-toggle-btn" type="button">Dark</button>
+                    <button class="icon-btn" id="lang-toggle-btn" type="button">العربية</button>
+
+                    <div class="operator-badge">
+                        <span>●</span>
+                        <span data-i18n="operator_role">Process Engineer</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Global Backend Error Banner -->
+            <div id="global-error-banner" class="alert-banner alert-danger" style="display:none;margin:16px 20px 0;">
+                <strong>⚠</strong>
+                <div id="global-error-text"></div>
+            </div>
+
+            <!-- Main Workspace -->
+            <main class="workspace">
+                <!-- =========================================================
+                     1. OVERVIEW
+                     ========================================================= -->
+                <section id="view-overview" class="view-section active">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="overview_title">Executive Engineering Overview</h1>
+                            <p data-i18n="overview_desc">Real-time summary of active produced-water sample telemetry, data validation, risk screening, and treatment-route status.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="refresh-all-btn" type="button" data-i18n="refresh_btn">Refresh Data</button>
+                    </div>
+
+                    <div id="overview-demo-banner" class="alert-banner alert-warning">
+                        <strong>ℹ</strong>
+                        <span id="overview-demo-text">DEMO MODE ACTIVE: Current reference samples (PW-001..PW-004), risk heuristics, and simulation models are synthetic demonstration datasets.</span>
+                    </div>
+
+                    <div class="kpi-grid" id="overview-kpi-grid"></div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_sensor_trends">Sample Chemistry Profile</span>
+                                <span class="badge badge-simulated" id="overview-chart-badge" data-i18n="simulated_badge">SIMULATED / DEMO</span>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="overview-profile-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_water_summary">Water-Quality Summary &amp; Provenance</span>
+                            </div>
+                            <div id="overview-water-summary"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_latest_risk">Latest Risk Assessment</span>
+                            </div>
+                            <div id="overview-risk-summary"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_latest_rec">Latest Treatment Recommendation</span>
+                            </div>
+                            <div id="overview-rec-summary"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_backend_health">Backend &amp; Adapter Health</span>
+                            </div>
+                            <div id="overview-backend-health"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sec_recent_activity">Recent Engineering Activity</span>
+                            </div>
+                            <div id="overview-activity-log"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     2. WATER ANALYSIS & DATA VALIDATION
+                     ========================================================= -->
+                <section id="view-water-analysis" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="wa_title">Water Analysis &amp; Laboratory Chemistry</h1>
+                            <p data-i18n="wa_desc">Strict separation between directly measured sensor telemetry, derived EC-to-TDS values, and manual laboratory analytical chemistry.</p>
+                        </div>
+                        <button class="btn btn-primary" id="open-lab-modal-btn" type="button" data-i18n="wa_add_lab_btn">Add / Update Lab Result</button>
+                    </div>
+
+                    <!-- A. Sensor Readings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="wa_sensor_title">A. Sensor Readings (Telemetry)</span>
+                            <span class="badge badge-measured" id="sensor-provenance-badge">SENSOR</span>
+                        </div>
+                        <div class="alert-banner alert-info">
+                            <strong>ⓘ</strong>
+                            <span data-i18n="wa_ec_tds_notice">Engineering Rule: The conductivity sensor directly measures EC. TDS is calculated via TDS = EC × Conversion Factor and is NOT an independent sensor measurement.</span>
+                        </div>
+                        <div class="form-grid" style="margin-bottom:14px;align-items:end;">
+                            <div class="form-field">
+                                <label data-i18n="wa_conv_factor_label">EC-to-TDS Conversion Factor</label>
+                                <input type="number" step="0.01" min="0.1" max="1.5" id="ec-tds-factor-input" class="text-input ltr-num" value="0.70">
+                            </div>
+                            <div class="form-field">
+                                <label>Matrix Validation</label>
+                                <select id="ec-tds-validated-select" class="select-input">
+                                    <option value="false">Unvalidated / Estimated</option>
+                                    <option value="true">Lab-Validated for Water Matrix</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary" id="apply-ec-factor-btn" type="button" data-i18n="save_btn">Save</button>
+                            </div>
+                        </div>
+                        <div id="ec-tds-status-line" style="font-size:12.5px;margin-bottom:12px;"></div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="col_param">Parameter</th>
+                                        <th data-i18n="col_value">Value</th>
+                                        <th data-i18n="col_unit">Unit</th>
+                                        <th data-i18n="col_source">Sensor / Source</th>
+                                        <th data-i18n="col_timestamp">Timestamp</th>
+                                        <th data-i18n="col_status">Measurement Status</th>
+                                        <th data-i18n="col_validity">Validity</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sensor-readings-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- B. Manual Laboratory Results -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="wa_lab_title">B. Manual Laboratory Results</span>
+                            <span class="badge badge-manual" data-i18n="manual_lab_badge">MANUAL LAB ENTRY</span>
+                        </div>
+                        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="wa_lab_desc">
+                            Enter analytical laboratory chemistry manually. Missing values are preserved as 'Not Measured' and never converted to zero.
+                        </p>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="col_param">Parameter</th>
+                                        <th data-i18n="col_value">Value</th>
+                                        <th data-i18n="col_unit">Unit</th>
+                                        <th data-i18n="col_source">Laboratory / Source</th>
+                                        <th data-i18n="col_status">Measurement Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lab-chemistry-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Laboratory Record History -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="wa_lab_history">Laboratory Record History</span>
+                        </div>
+                        <div id="lab-history-container"></div>
+                    </div>
+
+                    <!-- Data Validation & Quality Control -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="val_title">Data Validation &amp; Quality Control</span>
+                        </div>
+                        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="val_desc">
+                            Backend-verified physical bounds, timestamp freshness, EC/TDS conversion status, and ionic charge balance audit.
+                        </p>
+                        <div id="validation-qc-panel"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     3. TREATMENT CONFIGURATION
+                     ========================================================= -->
+                <section id="view-treatment-config" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="tc_title">Treatment Unit Configuration</h1>
+                            <p data-i18n="tc_desc">Configure candidate treatment technologies, inspect simulation vs. physical unit availability, and review bypass eligibility.</p>
+                        </div>
+                        <button class="btn btn-primary" id="save-unit-configs-btn" type="button" data-i18n="save_btn">Save Configuration</button>
+                    </div>
+
+                    <div class="alert-banner alert-info">
+                        <strong>ⓘ</strong>
+                        <span data-i18n="tc_bypass_rule">Engineering Rule: Bypass eligibility is evaluated by the backend decision engine. The frontend cannot independently authorize unit bypass.</span>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Unit</th>
+                                        <th>Stage</th>
+                                        <th>Availability</th>
+                                        <th>Enabled</th>
+                                        <th>Bypass Candidate</th>
+                                        <th>Constraints &amp; Operating Params</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="treatment-units-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card" id="module-sim-result-card" style="display:none;">
+                        <div class="card-header">
+                            <span class="card-title">Backend Module Simulation Output</span>
+                            <span class="badge badge-simulated">POST /api/v1/modules/evaluate</span>
+                        </div>
+                        <div id="module-sim-result-body"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     4. SCALING RISK MODULE
+                     ========================================================= -->
+                <section id="view-scaling-risk" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="sr_title">Scaling Risk Module (Treatment Plant Scope)</h1>
+                            <p data-i18n="sr_desc">Evaluates mineral scaling tendency within produced-water treatment plants and treatment units only. Distinguishes thermodynamic tendency, event probability, and severity.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-banner alert-warning">
+                        <strong>⚠</strong>
+                        <span data-i18n="sr_scope_notice">Scope Boundary: Treatment plant &amp; unit operations only. Excludes production wells, pipelines, and injection reservoirs.</span>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sr_concept_1">1. Mineral Scaling Tendency (Thermodynamic SI)</span>
+                            </div>
+                            <div class="alert-banner alert-info" style="margin-bottom:10px;">
+                                <span data-i18n="sr_phreeqc_pending">PHREEQC Saturation Index (SI) calculation is not yet integrated in the backend.</span>
+                            </div>
+                            <div style="font-size:12px;color:var(--text-secondary);" data-i18n="sr_si_legend">
+                                SI &lt; 0: Undersaturated | SI = 0: Equilibrium | SI &gt; 0: Supersaturated (does not prove precipitation or deposition rate)
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sr_concept_2">2. Actual Scaling Event Probability</span>
+                            </div>
+                            <div class="empty-state" style="padding:18px;">
+                                <strong style="color:var(--warning);" data-i18n="sr_prob_uncalibrated">Not Calibrated — Mineral Saturation Screening Only.</strong>
+                                <p style="font-size:12px;margin-top:6px;">Requires unit-specific Scale / No-scale labeled observations.</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sr_concept_3">3. Scaling Severity</span>
+                            </div>
+                            <div class="empty-state" style="padding:18px;">
+                                <strong style="color:var(--text-secondary);" data-i18n="sr_sev_unavailable">Not Available — No measured deposition data or validated severity model.</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">Mineral Saturation Screening Matrix</span>
+                                <span class="badge badge-neutral">PHREEQC Pending</span>
+                            </div>
+                            <div id="scaling-minerals-table"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="sr_supporting_risk">Backend Risk Screening Signal (Supporting Constraint)</span>
+                            </div>
+                            <div id="scaling-supporting-risk"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     5. TREATMENT RECOMMENDATIONS
+                     ========================================================= -->
+                <section id="view-recommendations" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="tr_title">Treatment Recommendations &amp; Route Evaluation</h1>
+                            <p data-i18n="tr_desc">Engineering comparison of candidate treatment trains evaluated by the backend using water chemistry, unit constraints, and cost models.</p>
+                        </div>
+                        <button class="btn btn-navy" id="direct-confirm-rec-btn" type="button" data-i18n="tr_confirm_btn">Confirm Recommendation</button>
+                    </div>
+
+                    <div id="recommendations-container"></div>
+                </section>
+
+                <!-- =========================================================
+                     6. MODEL EXPLAINABILITY (SHAP)
+                     ========================================================= -->
+                <section id="view-explainability" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="ex_title">Model Explainability — SHAP</h1>
+                            <p data-i18n="ex_desc">Independent SHAP feature attribution module explaining how sample parameters contribute to the predictive model output.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-banner alert-info">
+                        <strong>ⓘ</strong>
+                        <span data-i18n="ex_scientific_rule">Scientific Rules: SHAP explains model output contributions only. It does NOT establish causality, prove prediction accuracy, or represent a physical scaling mechanism.</span>
+                    </div>
+
+                    <div id="shap-summary-kpis" class="kpi-grid"></div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="ex_local_contrib">Local Feature Contributions (Current Sample)</span>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="shap-bar-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">SHAP Waterfall Trajectory</span>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="shap-waterfall-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Feature Attribution Details</span>
+                            <span class="badge badge-neutral" id="shap-model-badge">mock-v1</span>
+                        </div>
+                        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-i18n="ex_global_note"></p>
+                        <div id="shap-table-container"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     7. AI ENGINEERING COPILOT
+                     ========================================================= -->
+                <section id="view-copilot" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="cp_title">PetroNARM Agent</h1>
+                            <p data-i18n="cp_desc">Intelligent Engineering Assistant for Produced Water Management.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-banner alert-warning">
+                        <strong>⚖</strong>
+                        <span data-i18n="cp_advisory_banner">Advisory Only (ADR-003): Recommendations require explicit human engineer confirmation outside PetroNARM Agent.</span>
+                    </div>
+
+                    <div class="copilot-layout">
+                        <!-- Left Context & Provider Panel -->
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="cp_context_card_title">Agent Settings</span>
+                            </div>
+
+                            <div class="form-field" style="margin-bottom:12px;">
+                                <label data-i18n="cp_exec_mode_label">Execution Mode</label>
+                                <div style="display:flex;gap:6px;">
+                                    <button class="btn btn-primary btn-sm" id="cp-exec-agent-btn" type="button" style="flex:1;" data-i18n="cp_exec_agent">Agent Mode</button>
+                                    <button class="btn btn-secondary btn-sm" id="cp-exec-direct-btn" type="button" style="flex:1;" data-i18n="cp_exec_direct">Direct LLM Mode</button>
+                                </div>
+                                <div id="cp-exec-mode-hint" style="font-size:11.5px;color:var(--text-muted);margin-top:4px;" data-i18n="cp_hint_agent">Engineering tools and grounding enabled</div>
+                            </div>
+
+                            <div class="form-field" style="margin-bottom:12px;">
+                                <label data-i18n="cp_comp_mode_label">Comparison Mode</label>
+                                <div style="display:flex;gap:6px;">
+                                    <button class="btn btn-primary btn-sm" id="cp-mode-single-btn" type="button" style="flex:1;" data-i18n="cp_mode_single">Single Model</button>
+                                    <button class="btn btn-secondary btn-sm" id="cp-mode-compare-btn" type="button" style="flex:1;" data-i18n="cp_mode_compare">Compare Models</button>
+                                </div>
+                            </div>
+
+                            <div id="cp-single-controls">
+                                <div class="form-field" style="margin-bottom:12px;">
+                                    <label data-i18n="cp_provider_label">LLM Provider</label>
+                                    <select id="cp-provider-select" class="select-input">
+                                        <option value="groq">Groq Cloud</option>
+                                        <option value="openrouter">OpenRouter</option>
+                                        <option value="karnak">Karnak 6B v1.0 (Base · Local)</option>
+                                        <option value="petronarm">PetroNarm 6B Pilot (Fine-Tuned · Local)</option>
+                                        <option value="default">Deterministic Synthesis Engine</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field" style="margin-bottom:12px;">
+                                    <label data-i18n="cp_model_label">Model Identifier</label>
+                                    <input id="cp-model-input" type="text" class="text-input mono ltr-num" value="openai/gpt-oss-120b">
+                                </div>
+                            </div>
+
+                            <div id="cp-compare-controls" style="display:none;margin-bottom:12px;padding:10px;background:var(--bg-surface-alt);border-radius:6px;border:1px solid var(--border-subtle);">
+                                <div class="form-field" style="margin-bottom:8px;">
+                                    <label data-i18n="cp_model_a_label">Model A (Base)</label>
+                                    <select id="cp-compare-a-select" class="select-input">
+                                        <option value="karnak" selected>Karnak 6B v1.0 (Base)</option>
+                                        <option value="petronarm">PetroNarm 6B Pilot (Fine-Tuned)</option>
+                                        <option value="groq">Groq Cloud</option>
+                                        <option value="openrouter">OpenRouter</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label data-i18n="cp_model_b_label">Model B (Fine-Tuned)</label>
+                                    <select id="cp-compare-b-select" class="select-input">
+                                        <option value="petronarm" selected>PetroNarm 6B Pilot (Fine-Tuned)</option>
+                                        <option value="karnak">Karnak 6B v1.0 (Base)</option>
+                                        <option value="groq">Groq Cloud</option>
+                                        <option value="openrouter">OpenRouter</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="font-size:12px;margin-bottom:12px;padding:10px;background:var(--bg-surface-alt);border-radius:6px;border:1px solid var(--border-subtle);" id="cp-context-summary"></div>
+
+                            <div style="display:flex;gap:8px;margin-bottom:14px;">
+                                <button class="btn btn-secondary btn-sm" id="cp-new-session-btn" type="button" data-i18n="cp_new_session">New Session</button>
+                                <button class="btn btn-secondary btn-sm" id="cp-clear-btn" type="button" data-i18n="cp_clear_chat">Clear</button>
+                            </div>
+
+                            <div style="font-size:12px;font-weight:700;margin-bottom:8px;" data-i18n="cp_suggested_title">Suggested Engineering Prompts</div>
+                            <div style="display:flex;flex-direction:column;gap:6px;" id="cp-suggested-prompts">
+                                <button class="btn btn-secondary btn-sm cp-prompt-btn" style="justify-content:flex-start;text-align:start;" type="button" data-i18n="cp_q1">Analyze the active sample chemistry and highlight treatment concerns.</button>
+                                <button class="btn btn-secondary btn-sm cp-prompt-btn" style="justify-content:flex-start;text-align:start;" type="button" data-i18n="cp_q2">Explain the SHAP risk drivers for this water sample.</button>
+                                <button class="btn btn-secondary btn-sm cp-prompt-btn" style="justify-content:flex-start;text-align:start;" type="button" data-i18n="cp_q3">Compare feasible treatment routes and OPEX assumptions.</button>
+                                <button class="btn btn-secondary btn-sm cp-prompt-btn" style="justify-content:flex-start;text-align:start;" type="button" data-i18n="cp_q4">Generate a complete engineering PDF report for this sample.</button>
+                            </div>
+                        </div>
+
+                        <!-- Right Chat Panel -->
+                        <div class="chat-panel">
+                            <div class="chat-panel-header">
+                                <span><span data-i18n="cp_session_label">Session</span>: <strong class="mono ltr-num" id="cp-session-id">CONV-NEW</strong></span>
+                                <span id="cp-provider-badge" class="badge badge-neutral ltr-num">groq · openai/gpt-oss-120b</span>
+                            </div>
+
+                            <div class="chat-messages" id="cp-chat-messages"></div>
+
+                            <div id="cp-compare-grid" class="compare-grid" style="display:none;">
+                                <div class="compare-col">
+                                    <div class="compare-col-header">
+                                        <strong id="cp-col-a-title" class="ltr-num">Karnak 6B v1.0</strong>
+                                        <span class="badge badge-neutral" id="cp-col-a-role" data-i18n="cp_role_base">BASE MODEL</span>
+                                    </div>
+                                    <div id="cp-compare-messages-a" class="compare-col-messages"></div>
+                                </div>
+                                <div class="compare-col">
+                                    <div class="compare-col-header compare-col-header-ft">
+                                        <strong id="cp-col-b-title" class="ltr-num">PetroNarm 6B Pilot</strong>
+                                        <span class="badge badge-manual" id="cp-col-b-role" data-i18n="cp_role_ft">FINE-TUNED (QLoRA)</span>
+                                    </div>
+                                    <div id="cp-compare-messages-b" class="compare-col-messages"></div>
+                                </div>
+                            </div>
+
+                            <form class="chat-input-bar" id="cp-chat-form">
+                                <textarea id="cp-chat-input" class="textarea-input chat-textarea" rows="1" placeholder="Ask about water chemistry, risk drivers, SHAP, treatment routes, or request a PDF report..." autocomplete="off"></textarea>
+                                <button type="submit" class="btn btn-primary chat-send-btn" id="cp-send-btn" data-i18n="cp_send">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     8. REPORTS & HISTORY
+                     ========================================================= -->
+                <section id="view-reports" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="rp_title">Reports &amp; Engineering History</h1>
+                            <p data-i18n="rp_desc">Access generated PDF engineering reports, historical assessments, and decision confirmations.</p>
+                        </div>
+                        <button class="btn btn-primary" id="generate-pdf-report-btn" type="button" data-i18n="rp_generate_btn">Generate Complete PDF Report</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Generated PDF Engineering Reports</span>
+                            <button class="btn btn-secondary btn-sm" id="refresh-reports-btn" type="button" data-i18n="refresh_btn">Refresh</button>
+                        </div>
+                        <div id="reports-list-container"></div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">Confirmed Recommendations History</span>
+                            </div>
+                            <div id="confirmations-history-container"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">Agent Conversation Sessions</span>
+                            </div>
+                            <div id="conversations-history-container"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     9. SYSTEM SETTINGS
+                     ========================================================= -->
+                <section id="view-settings" class="view-section">
+                    <div class="section-header">
+                        <div>
+                            <h1 data-i18n="st_title">System Settings &amp; Environment</h1>
+                            <p data-i18n="st_desc">Configure theme, language, backend API endpoint, execution mode (DEMO / REAL), and inspect provider availability.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="st_conn_title">Connection &amp; Execution Mode</span>
+                            </div>
+
+                            <div class="form-field" style="margin-bottom:14px;">
+                                <label data-i18n="st_api_url">Backend API Base URL</label>
+                                <div style="display:flex;gap:8px;">
+                                    <input type="text" id="settings-api-url" class="text-input mono" style="flex:1;" value="http://127.0.0.1:8000/api/v1">
+                                    <button class="btn btn-primary" id="settings-save-api-btn" type="button" data-i18n="st_save_api">Apply API URL</button>
+                                </div>
+                            </div>
+
+                            <div class="form-field" style="margin-bottom:14px;">
+                                <label data-i18n="st_exec_mode">Execution Mode (Backend Registry)</label>
+                                <div style="display:flex;gap:8px;align-items:center;">
+                                    <button class="btn btn-secondary" id="mode-demo-btn" type="button">DEMO</button>
+                                    <button class="btn btn-secondary" id="mode-real-btn" type="button">REAL</button>
+                                </div>
+                                <div id="settings-mode-status" style="font-size:12px;color:var(--text-secondary);margin-top:6px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title" data-i18n="st_byok_title">AI Provider Settings (Optional BYOK)</span>
+                            </div>
+                            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;" data-i18n="st_byok_desc">PetroNARM 6B Pilot and Karnak 6B Base are self-hosted and require no API key. For Groq and OpenRouter, use the built-in server credentials or optionally supply your own session-only API key.</p>
+
+                            <!-- Groq BYOK -->
+                            <form id="byok-groq-form" class="form-field" style="margin-bottom:14px;padding:10px;border:1px solid var(--border-subtle);border-radius:8px;" onsubmit="return false;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                                    <strong>Groq API Key</strong>
+                                    <span class="badge badge-neutral" id="byok-groq-status" data-i18n="st_byok_status_default">Using Default Key</span>
+                                </div>
+                                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                                    <button type="button" class="btn btn-primary btn-sm" id="byok-groq-default-btn" style="flex:1;" data-i18n="st_byok_default">Use Default Provider Key</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-groq-own-btn" style="flex:1;" data-i18n="st_byok_own">Use My Own Key</button>
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <input type="password" id="byok-groq-key" class="text-input mono" style="flex:1;min-width:180px;" placeholder="gsk_..." autocomplete="off">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-groq-test-btn" data-i18n="st_byok_test">Test Connection</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-groq-remove-btn" data-i18n="st_byok_remove">Remove API Key</button>
+                                </div>
+                            </form>
+
+                            <!-- OpenRouter BYOK -->
+                            <form id="byok-openrouter-form" class="form-field" style="padding:10px;border:1px solid var(--border-subtle);border-radius:8px;" onsubmit="return false;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                                    <strong>OpenRouter API Key</strong>
+                                    <span class="badge badge-neutral" id="byok-openrouter-status" data-i18n="st_byok_status_default">Using Default Key</span>
+                                </div>
+                                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                                    <button type="button" class="btn btn-primary btn-sm" id="byok-openrouter-default-btn" style="flex:1;" data-i18n="st_byok_default">Use Default Provider Key</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-openrouter-own-btn" style="flex:1;" data-i18n="st_byok_own">Use My Own Key</button>
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <input type="password" id="byok-openrouter-key" class="text-input mono" style="flex:1;min-width:180px;" placeholder="sk-or-v1-..." autocomplete="off">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-openrouter-test-btn" data-i18n="st_byok_test">Test Connection</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="byok-openrouter-remove-btn" data-i18n="st_byok_remove">Remove API Key</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="st_registry_title">Backend Model Registry &amp; Provider Slots</span>
+                        </div>
+                        <div id="settings-registry-table"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title" data-i18n="st_about_title">About PETRONARM AI</span>
+                            <span class="mono" style="font-size:12px;">v1.0.0</span>
+                        </div>
+                        <p style="font-size:13.5px;color:var(--text-secondary);" data-i18n="st_about_text"></p>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="app-footer">
+                <span><strong>PETRONARM AI</strong> — Produced Water Adaptation &amp; Treatment Decision Support System</span>
+                <span class="mono" id="footer-provenance">ADR-002 / ADR-003 Compliant · No Hardware Actuation</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal: Manual Laboratory Result Entry -->
+    <div class="modal-backdrop" id="lab-modal">
+        <div class="modal-dialog" style="max-width:720px;max-height:90vh;overflow-y:auto;">
+            <div class="card-header">
+                <span class="card-title">Manual Laboratory Chemistry Entry</span>
+                <button class="btn btn-secondary btn-sm" id="close-lab-modal-btn" type="button">✕</button>
+            </div>
+            <form id="lab-entry-form">
+                <div class="form-grid">
+                    <div class="form-field"><label>Ca²⁺ (mg/L)</label><input type="number" step="any" min="0" name="ca_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Mg²⁺ (mg/L)</label><input type="number" step="any" min="0" name="mg_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Na⁺ (mg/L)</label><input type="number" step="any" min="0" name="na_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>K⁺ (mg/L)</label><input type="number" step="any" min="0" name="k_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Ba²⁺ (mg/L)</label><input type="number" step="any" min="0" name="ba_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Sr²⁺ (mg/L)</label><input type="number" step="any" min="0" name="sr_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Cl⁻ (mg/L)</label><input type="number" step="any" min="0" name="cl_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>SO₄²⁻ (mg/L)</label><input type="number" step="any" min="0" name="so4_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>HCO₃⁻ (mg/L)</label><input type="number" step="any" min="0" name="hco3_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>CO₃²⁻ (mg/L)</label><input type="number" step="any" min="0" name="co3_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Total Alkalinity (mg/L CaCO₃)</label><input type="number" step="any" min="0" name="alkalinity_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Total Iron (mg/L)</label><input type="number" step="any" min="0" name="fe_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Dissolved Silica (mg/L)</label><input type="number" step="any" min="0" name="sio2_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>H₂S / Sulfide (mg/L)</label><input type="number" step="any" min="0" name="h2s_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Boron (mg/L)</label><input type="number" step="any" min="0" name="b_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>Oil &amp; Grease (mg/L)</label><input type="number" step="any" min="0" name="oil_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>TSS (mg/L)</label><input type="number" step="any" min="0" name="tss_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                    <div class="form-field"><label>TOC (mg/L)</label><input type="number" step="any" min="0" name="toc_mg_l" class="text-input ltr-num" placeholder="Not Measured"></div>
+                </div>
+                <div class="form-grid" style="margin-top:12px;">
+                    <div class="form-field"><label>Analysis Date</label><input type="date" name="analysis_date" class="text-input" required></div>
+                    <div class="form-field"><label>Laboratory / Source</label><input type="text" name="lab_source" class="text-input" placeholder="e.g., Field Lab A" required></div>
+                    <div class="form-field"><label>Analytical Method</label><input type="text" name="method" class="text-input" placeholder="e.g., EPA 200.7 / IC"></div>
+                    <div class="form-field"><label>Detection Limit Note</label><input type="text" name="detection_limit" class="text-input" placeholder="e.g., < 0.5 mg/L BDL"></div>
+                </div>
+                <div class="form-field" style="margin-top:12px;">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="2" class="textarea-input" placeholder="Analytical remarks..."></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+                    <button type="button" class="btn btn-secondary" id="cancel-lab-modal-btn" data-i18n="cancel_btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="save_btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Direct Recommendation Confirmation -->
+    <div class="modal-backdrop" id="confirm-modal">
+        <div class="modal-dialog">
+            <div class="card-header">
+                <span class="card-title" data-i18n="tr_confirm_modal_title">Confirm Treatment Recommendation</span>
+                <button class="btn btn-secondary btn-sm" id="close-confirm-modal-btn" type="button">✕</button>
+            </div>
+            <div id="confirm-modal-body"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+                <button type="button" class="btn btn-secondary" id="cancel-confirm-modal-btn" data-i18n="cancel_btn">Cancel</button>
+                <button type="button" class="btn btn-navy" id="submit-confirm-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/env.js?v=20261210"></script>
+    <script src="js/config.js?v=20261210"></script>
+    <script src="js/i18n.js?v=20261210"></script>
+    <script src="js/api.js?v=20261210"></script>
+    <script src="js/state.js?v=20261210"></script>
+    <script src="js/charts.js?v=20261210"></script>
+    <script src="js/markdown.js?v=20261210"></script>
+    <script src="script.js?v=20261210"></script>
+    <script src="agent-playground.js?v=20261210"></script>
+</body>
+</html>
+

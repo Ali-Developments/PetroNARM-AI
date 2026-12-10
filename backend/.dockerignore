@@ -1,0 +1,25 @@
+# Exclude secrets, caches, tests, git metadata, and legacy directories from Docker build context
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+docs/
+graphify-out/
+app/graphify-out/
+All in Web/
+ProducedWaterweb/
+website/
+simulation/
+scripts/
+tests/
+app/storage/reports/*.pdf
+*.log
+*.md
+

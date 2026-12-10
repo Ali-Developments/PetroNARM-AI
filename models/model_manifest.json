@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "storage_policy": "Model weights (.gguf, .safetensors, checkpoints) are NEVER committed to GitHub. Production weights are stored in the private Modal Volume 'petronarm-models'.",
+  "models": [
+    {
+      "id": "petronarm:pilot",
+      "display_name": "PetroNARM 6B Pilot (Fine-Tuned QLoRA)",
+      "stage": "pilot",
+      "base_model": "Applied-Innovation-Center/Karnak-6B-v1.0",
+      "fine_tuning_method": "QLoRA (merged adapter -> GGUF Q4_K_M)",
+      "quantization": "Q4_K_M",
+      "artifact_filename": "PetroNarm-6B-Pilot-Q4_K_M.gguf",
+      "size_bytes": 3664677952,
+      "sha256": "1f7801246ee3a4d27ad01d0cbf7cea537cb2336e8a57697355b9dec31f84a9b2",
+      "modal_volume_path": "/models/PetroNarm-6B-Pilot-Q4_K_M.gguf",
+      "chat_template": "chatml",
+      "stop_tokens": ["<|im_end|>", "<|endoftext|>"],
+      "context_length": 4096,
+      "visibility": "private"
+    },
+    {
+      "id": "karnak-6b",
+      "display_name": "Karnak 6B v1.0 (Base)",
+      "stage": "base",
+      "source_repo": "Applied-Innovation-Center/Karnak-6B-v1.0",
+      "gguf_source_repo": "mradermacher/Karnak-6B-v1.0-GGUF",
+      "license": "Apache-2.0",
+      "quantization": "Q4_K_M",
+      "artifact_filename": "Karnak-6B-v1.0.Q4_K_M.gguf",
+      "modal_volume_path": "/models/Karnak-6B-v1.0.Q4_K_M.gguf",
+      "chat_template": "chatml",
+      "stop_tokens": ["<|im_end|>", "<|endoftext|>"],
+      "context_length": 4096,
+      "visibility": "public_base_private_volume"
+    }
+  ]
+}
+
